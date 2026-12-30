@@ -3,8 +3,11 @@
 Medium/short-term swing trading strategy: daily-bar Bollinger Bands (BB 20, 2σ) + MACD trend following, long only, positions held for days to weeks.
 中短期波段交易策略：日线级别的布林通道（BB 20, 2σ）＋ MACD 趋势跟随，只做多，持仓数日至数周。
 
-**Full strategy document (rules, parameters, backtest evidence, reservations): [中短期波段交易策略.md](中短期波段交易策略.md)**
-**策略全文（规则、参数、回测证据、保留意见）：[中短期波段交易策略.md](中短期波段交易策略.md)**
+**Full strategy document (rules, parameters, backtest evidence, reservations): [Muse中短期波段交易策略.md](Muse中短期波段交易策略.md)**
+**策略全文（规则、参数、回测证据、保留意见）：[Muse中短期波段交易策略.md](Muse中短期波段交易策略.md)**
+
+Also included for reference: [claude中短期波段交易策略.md](claude中短期波段交易策略.md) — a Bollinger-squeeze breakout strategy written by Claude (v0.1, an unvalidated hypothesis, but with stricter backtest and risk standards worth borrowing).
+另附参考：[claude中短期波段交易策略.md](claude中短期波段交易策略.md)——Claude 写的布林带收口突破策略（v0.1，未经验证的假设，但其回测与风控标准更严，值得借鉴）。
 
 ## The Rules in One Sentence / 一句话规则
 
@@ -23,8 +26,10 @@ Note: the universe is today's list of active names, so survivorship bias applies
 
 ## Files / 文件
 
-- `中短期波段交易策略.md` — the full strategy specification
-  `中短期波段交易策略.md` — 策略规格全文
+- `Muse中短期波段交易策略.md` — Muse's full strategy specification (daily trend following, backtest-screened candidate)
+  `Muse中短期波段交易策略.md` — Muse 的策略规格全文（日线趋势跟随，已过回测筛选的候选）
+- `claude中短期波段交易策略.md` — Claude's swing breakout strategy (reference; v0.1, unvalidated)
+  `claude中短期波段交易策略.md` — Claude 的波段突破策略（参考；v0.1，未验证）
 - `swing_strategy.py` — swing strategy signal/trade generation (pure Python standard library)
   `swing_strategy.py` — 波段策略信号/交易生成（纯 Python 标准库）
 - `swing_backtest.py` — swing backtest (train/test split, portfolio filter, quarterly stability)
