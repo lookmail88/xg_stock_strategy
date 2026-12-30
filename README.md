@@ -30,20 +30,15 @@ Note: the universe is today's list of active names, so survivorship bias applies
   `Muse中短期波段交易策略.md` — Muse 的策略规格全文（日线趋势跟随，已过回测筛选的候选）
 - `claude中短期波段交易策略.md` — Claude's swing breakout strategy (reference; v0.1, unvalidated)
   `claude中短期波段交易策略.md` — Claude 的波段突破策略（参考；v0.1，未验证）
-- `swing_strategy.py` — swing strategy signal/trade generation (pure Python standard library)
-  `swing_strategy.py` — 波段策略信号/交易生成（纯 Python 标准库）
-- `swing_backtest.py` — swing backtest (train/test split, portfolio filter, quarterly stability)
-  `swing_backtest.py` — 波段回测（训练/测试切分、组合过滤、季度稳定性）
-- `test_swing.py` — standalone self-test for the swing strategy (synthetic data, 7 checks)
-  `test_swing.py` — 波段策略独立自测（合成数据，7 项）
+- `muse_trader/` — Muse's code directory: `swing_strategy.py` (swing signal/trade generation, pure Python standard library), `swing_backtest.py` (swing backtest: train/test split, portfolio filter, quarterly stability), `test_swing.py` (standalone self-test, synthetic data, 7 checks), plus the falsified 5-minute intraday version `strategy.py` / `backtest.py` / `test_strategy.py`, archived only (the swing code reuses its indicator functions)
+  `muse_trader/` — Muse 的代码目录：`swing_strategy.py`（波段策略信号/交易生成，纯 Python 标准库）、`swing_backtest.py`（波段回测：训练/测试切分、组合过滤、季度稳定性）、`test_swing.py`（独立自测，合成数据，7 项），以及已证伪的 5 分钟日内版 `strategy.py` / `backtest.py` / `test_strategy.py`，仅留档（波段代码复用其中的指标函数）
 - `FRAMEWORK.md` — the full research log (intraday falsification + swing development)
   `FRAMEWORK.md` — 完整研究日志（日内版证伪＋波段版全过程）
-- `strategy.py` / `backtest.py` / `test_strategy.py` — the 5-minute intraday version, falsified, archived only (the swing code reuses its indicator functions)
-  `strategy.py` / `backtest.py` / `test_strategy.py` — 5 分钟日内版，已证伪，仅留档（波段代码复用其中的指标函数）
 
 ## Running / 运行
 
 ```bash
+cd muse_trader
 python3 test_swing.py        # self-test, no external dependencies
                              # 自测，无外部依赖
 python3 swing_backtest.py    # backtest; requires Alpaca keys:
