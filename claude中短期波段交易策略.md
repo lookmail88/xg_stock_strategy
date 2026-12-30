@@ -1,7 +1,7 @@
 # US Stock Medium/Short-Term Breakout Strategy (Bollinger Bands + MACD) / 美股中短期突破策略（布林通道 + MACD）
 
-- Version: v0.1 (2026-12-29)
-  版本：v0.1（2026-12-29）
+- Version: v0.2 (2026-12-29)
+  版本：v0.2（2026-12-29）
 - Status: awaiting backtest, unvalidated
   状态：待回测，未经验证
 - Nature: a strategy hypothesis for backtesting; not investment advice
@@ -45,8 +45,8 @@ All indicators use dividend- and split-adjusted daily data.
 Judged after the close on day T; **all** of the following must hold:
 在 T 日收盘后判断，以下条件须**全部满足**：
 
-1. SPY close > SPY's SMA(200)
-   SPY 收盘价 > SPY 的 SMA(200)
+1. SPY close > SPY's SMA(200) (**to be tested**, see Section 8)
+   SPY 收盘价 > SPY 的 SMA(200)（**待验证**，见第 8 节）
 2. The stock's close > the stock's SMA(200)
    个股收盘价 > 个股的 SMA(200)
 3. Within the past 10 trading days, at least one day's bandwidth was in the lowest 20% of its last 126 days
@@ -141,6 +141,8 @@ Engineering requirements:
 
 - Range: at least 8 years, including the 2020 and 2022 crashes
   区间：至少 8 年，包含 2020 年和 2022 年的大跌
+- Data coverage is a precondition: before backtesting, record the source, feed, adjustment method, and first and last dates. The repo's existing swing backtest fetches Alpaca IEX daily bars from 2021-06 only, which does not meet the range above; if no longer history is available, label the results preliminary and do not use them to pass Section 9
+  数据覆盖是前提：回测前先记录数据来源、行情源、复权方式和起止日期。仓库现有的波段回测只从 2021-06 起拉取 Alpaca IEX 日线，达不到上述区间；如果拿不到更长的历史，结果只能标为初步结果，不能用来通过第 9 节的门槛
 - Indicator warmup: at least 200 trading days
   指标预热：至少 200 个交易日
 - Costs: include commissions, spreads, and slippage, and stress-test with 2× costs
@@ -152,11 +154,31 @@ Engineering requirements:
 - Sample split: walk-forward; the final segment is tested only once
   样本划分：使用 walk-forward，最后一段数据只测试一次
 
+**SPY filter test**
+**SPY 过滤条件检验**
+
+- Run the backtest with and without entry condition 1, all else unchanged. Decide on the training segment only, then confirm once on the final segment
+  入场条件 1 开启和关闭各跑一遍，其余不变。只用训练段决定去留，再用最后一段确认一次
+- Reason: in the Muse backtest (test segment), adding a SPY 200-day filter to its trend leg moved expectancy from +0.33% to −0.16% per trade. Its entry rules differ from this strategy, so this is a reason to test, not a conclusion
+  原因：在 Muse 回测的测试段中，趋势腿加上 SPY 200 日均线过滤后，每笔期望从 +0.33% 变为 −0.16%。它的入场规则与本策略不同，所以这只是检验的理由，不是结论
+
+**Comparison with the Muse strategy**
+**与 Muse 策略对比**
+
+- Use the same universe, dates, data, slippage, starting capital, and position sizing for both; also report each strategy under its own sizing rules
+  两套策略使用相同的股票池、时间段、数据、滑点、起始资金和仓位口径；另外再各按自己的仓位规则报告一次
+- Muse's published test result (+75.0% total, −25.7% max drawdown) is not an expected return: its universe has survivorship bias and its test segment has been looked at twice
+  Muse 公布的测试段结果（合计 +75.0%，最大回撤 −25.7%）不能当作预期收益：它的股票池有幸存者偏差，测试段也已被看过两次
+
 **Output**: CAGR, max drawdown, Sharpe, win rate, payoff ratio, average holding days, turnover, excess return vs SPY, and a per-trade ledger.
 **输出**：CAGR、最大回撤、Sharpe、胜率、盈亏比、平均持仓天数、换手率、相对 SPY 的超额收益，以及逐笔交易明细。
 
 ## 9. Gates Before the Paper Account / 进入模拟盘的门槛
 
+- [ ] Data coverage meets the Section 8 range
+  数据覆盖达到第 8 节的区间要求
+- [ ] The SPY filter has been tested and its use decided
+  SPY 过滤条件已检验并确定去留
 - [ ] At least 100 trades out of sample
   样本外至少 100 笔交易
 - [ ] Still profitable out of sample after costs
@@ -178,6 +200,7 @@ bollinger: { period: 20, std: 2.0 }
 macd: { fast: 12, slow: 26, signal: 9 }
 atr_period: 14
 trend_sma: 200
+market_filter: { symbol: SPY, sma: 200, enabled: true }  # to be tested on/off 待验证：开/关各测一次
 squeeze: { lookback: 126, percentile: 20, recent_days: 10 }
 entry:
   max_gap_atr: 1.0
