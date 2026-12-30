@@ -4,7 +4,29 @@
 
 程序固定连接模拟盘，默认只列出订单，加 `--submit` 才会提交。请使用**独立的模拟账户**：发现不属于本程序的持仓或订单时会停止运行。
 
-## 每日命令（太平洋时间）
+## 自动运行（Mac）
+
+```bash
+python3 claude_trader/auto.py install   # 安装：每 5 分钟检查一次，到点自动执行
+touch ~/.claude_trader/SUBMIT           # 打开下单开关；不创建则只列出订单
+python3 claude_trader/auto.py status    # 查看状态和最近日志
+rm ~/.claude_trader/SUBMIT              # 关闭下单开关
+python3 claude_trader/auto.py uninstall # 停用自动运行
+```
+
+- 按美东时间和交易日历执行，自动处理休市和提前收盘
+- 密钥从 Mac 钥匙串读取（`alpaca-paper-key`、`alpaca-paper-secret`）
+- 交易日收盘后自动生成日报，并推送到 `report/`
+- 程序在 `~/.claude_trader/app` 中运行固定副本：仓库代码更新后，要重新 `install` 才生效；`earnings.csv` 会自动同步
+- **Mac 必须开机、登录、不睡眠**。睡眠期间不下单，也不补挂止损
+
+保持唤醒（接电源、不要合盖）：
+
+```bash
+sudo pmset repeat wakeorpoweron MTWRF 05:50:00
+```
+
+## 手动运行（太平洋时间）
 
 | 时间 | 命令 | 作用 |
 |---|---|---|
@@ -21,7 +43,9 @@
 
 ## 财报日期
 
-`earnings.csv` 每行一个 `标的,日期`（如 `NVDA,2027-02-24`）。个股缺少未来的财报日期时**不开仓**；ETF 不受影响。
+`earnings.csv` 每行为 `标的,日期,状态`。`confirmed` 为已公布的日期；`estimate` 为**偏早的保守估计**，不是公司公布的日期，公布后要更新。日期过后、新日期填入前，该股票不再开仓。ETF 不受影响。
+
+目前的数据更新于 2026-12-30，应在 2027 年 1 月中旬前复核一次。
 
 ## 与策略文档的细节约定
 

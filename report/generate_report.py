@@ -7,6 +7,7 @@
 """
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -49,7 +50,9 @@ def fetch_fills(get):
 
 
 def parse_time(text):
-    return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(ET)
+    # 去掉小数秒：Python 3.9/3.10 不支持任意位数
+    text = re.sub(r"\.\d+", "", text.replace("Z", "+00:00"))
+    return datetime.fromisoformat(text).astimezone(ET)
 
 
 def apply_fifo(fills):
