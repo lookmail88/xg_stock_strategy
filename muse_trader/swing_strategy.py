@@ -37,6 +37,13 @@ DEFAULT_PARAMS = {
     "cooldown_days": 5,
     "b_require_dif_pos": False,
     "b_entry_window_days": 3,
+    # v2 additions absorbed from Claude's breakout strategy (2026-12-30),
+    # all default-off so v1 behavior is preserved exactly:
+    "b_max_gap_atr": None,        # skip B entry if next open > signal close
+                                  # + this many ATRs (chase protection)
+    "b_stall_days": 0,            # if >0: exit a B position held this many
+                                  # days with gain < b_stall_min_gain_atr ATRs
+    "b_stall_min_gain_atr": 1.0,
 }
 
 
@@ -70,6 +77,8 @@ def generate_swing_trades(symbol, bars, allowed_dates, params=None,
             "exit_time": exit_time, "exit_price": exit_price,
             "reason": reason, "ret_pct": ret,
             "bars_held": entry["bars_held"], "two_stage": False,
+            "atr_entry": entry.get("atr_entry"),
+            "stop_dist": entry["price"] - entry["stop"],
         })
 
     for i in range(1, n):
@@ -108,6 +117,12 @@ def generate_swing_trades(symbol, bars, allowed_dates, params=None,
                     pending_exit = "below_mid"
                 elif death_cross:
                     pending_exit = "macd_cross"
+                elif (p["b_stall_days"] > 0
+                        and pos["bars_held"] >= p["b_stall_days"]
+                        and pos.get("atr_entry") is not None
+                        and (b["c"] - pos["price"])
+                        < p["b_stall_min_gain_atr"] * pos["atr_entry"]):
+                    pending_exit = "stall_stop"
                 elif pos["bars_held"] >= p["max_hold_b"]:
                     pending_exit = "time_stop"
             continue
@@ -161,6 +176,12 @@ def generate_swing_trades(symbol, bars, allowed_dates, params=None,
         if setup is None:
             continue
 
+        if (setup == "B" and p["b_max_gap_atr"] is not None
+                and nxt["o"] > closes[i] + p["b_max_gap_atr"] * atr[i]):
+            # gap-chase protection: the open ran too far above the signal
+            # close; cancel this entry (the cross is NOT consumed)
+            continue
+
         entry_px = nxt["o"] * (1 + SLIPPAGE)
         stop_mult = p["stop_atr_a"] if setup == "A" else p["stop_atr_b"]
         pos = {
@@ -169,6 +190,7 @@ def generate_swing_trades(symbol, bars, allowed_dates, params=None,
             "setup": setup,
             "time": nxt["t"],
             "bars_held": 0,
+            "atr_entry": atr[i],
         }
         if setup == "B" and b_cross is not None:
             last_b_cross_consumed = b_cross

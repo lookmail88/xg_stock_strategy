@@ -64,5 +64,33 @@ regime_blocked = generate_swing_trades(
     regime_ok_dates=set())
 check("regime gate blocks all entries", regime_blocked == [])
 
+# --- v2: gap-chase protection cancels entries whose open gaps too far ---
+# Synthetic bars have o == c, so in the rising trend every next open sits
+# above the signal close; a 0.01-ATR allowance must cancel all B entries.
+gap_blocked = generate_swing_trades(
+    "TEST", bars_b, allowed_b,
+    {"enable_a": False, "b_max_gap_atr": 0.01})
+check("gap protection cancels gapped entries", gap_blocked == [])
+gap_free = generate_swing_trades(
+    "TEST", bars_b, allowed_b,
+    {"enable_a": False, "b_max_gap_atr": 100.0})
+check("gap protection with wide allowance keeps entries",
+      len(gap_free) >= 1 and gap_free[0]["setup"] == "B")
+
+# --- v2: stall stop exits a position that goes nowhere ---
+stall_path = [100.2, 101.5, 103.0, 104.5] + [104.6 + 0.05 * k
+                                              for k in range(20)]
+bars_s = make_bars(warm + stall_path)
+allowed_s = {b["t"].date() for b in bars_s[-len(stall_path):]}
+stall_on = generate_swing_trades(
+    "TEST", bars_s, allowed_s,
+    {"enable_a": False, "b_stall_days": 10, "b_stall_min_gain_atr": 1.0})
+check("stall stop fires on a stalled position",
+      any(t["reason"] == "stall_stop" for t in stall_on))
+stall_off = generate_swing_trades(
+    "TEST", bars_s, allowed_s, {"enable_a": False})
+check("stall stop off by default",
+      all(t["reason"] != "stall_stop" for t in stall_off))
+
 print(f"\n{len(failures)} failure(s)")
 sys.exit(1 if failures else 0)
