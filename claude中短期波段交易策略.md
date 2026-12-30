@@ -33,7 +33,7 @@ All indicators use dividend- and split-adjusted daily data.
 |---|---|
 | Bollinger mid band 布林中轨 | SMA(20) |
 | Bollinger upper / lower bands 布林上轨 / 下轨 | Mid ± 2 × 20-day standard deviation 中轨 ± 2 × 20 日标准差 |
-| Bandwidth 带宽 | (Upper − Lower) ÷ Mid (上轨 − 下轨） ÷ 中轨 |
+| Bandwidth 带宽 | (Upper − Lower) ÷ Mid (上轨 − 下轨) ÷ 中轨 |
 | DIF | EMA(12) − EMA(26) |
 | DEA | EMA(9) of DIF |
 | MACD histogram MACD 柱 | DIF − DEA |
@@ -121,7 +121,7 @@ SPY 跌破 SMA(200) 时只停止开新仓，已有持仓仍按上表离场。
 | Time 时间 | Task 任务 |
 |---|---|
 | 14:30 | Update daily bars, compute indicators and signals, generate next-day orders 更新日线，计算指标和信号，生成次日订单 |
-| Before 次日 6:30 | Check earnings dates and pre-market gaps, submit orders 检查财报日期和盘前跳空，提交订单 |
+| Before 6:30 next day 次日 6:30 前 | Check earnings dates and pre-market gaps, submit orders 检查财报日期和盘前跳空，提交订单 |
 | 6:45 | Verify fills, place or confirm GTC stop orders 核对成交，挂上或确认 GTC 止损单 |
 | 12:45 | Close positions with earnings the next day 平掉次日有财报的持仓 |
 
