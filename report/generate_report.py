@@ -1,4 +1,4 @@
-"""从 Alpaca 模拟盘生成当日交易报告：report/YYYY-MM-DD.md（只读，不下单）。
+"""从 Alpaca 模拟盘生成当日交易报告：report/YYYY-MM-DD-claude.md（只读，不下单）。
 
 需要环境变量 APCA_API_KEY_ID / APCA_API_SECRET_KEY。
 不会自动读取 ~/.alpaca/paper.env，以免误用其他策略的账户。
@@ -177,7 +177,7 @@ def main(get=api_get, now=None, out_dir=Path(__file__).resolve().parent):
     except urllib.error.URLError as exc:
         print(f"无法连接 Alpaca：{exc.reason}")
         return 1
-    path = Path(out_dir) / f"{day}.md"
+    path = Path(out_dir) / f"{day}-claude.md"
     path.write_text(text, encoding="utf-8")
     print(f"已生成 {path}")
     return 0

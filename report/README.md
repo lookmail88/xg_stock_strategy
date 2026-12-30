@@ -1,6 +1,6 @@
 # 每日交易报告
 
-每个交易日一份，文件名为 `YYYY-MM-DD.md`，由 `generate_report.py` 从 Alpaca **模拟盘**读取数据生成。
+每个交易日一份，文件名为 `YYYY-MM-DD-claude.md`，由 `generate_report.py` 从 Alpaca **模拟盘**读取数据生成。
 
 内容：资金量、盈亏计算、交易记录、当前持仓、对账。
 
